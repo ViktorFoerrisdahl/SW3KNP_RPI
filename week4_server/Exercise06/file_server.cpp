@@ -16,13 +16,13 @@ Extended to support file server!
 #include "iknlib.h"
 
 #define BUFFERSIZE_READ 200
-#define BUFFERSIZE_WRITE 256
-#define PORT_NUMBER 9000
+
+#define PORT_NUMBER 9001
 #define WRITE_SPEED 1000
 
 float percentageSent(long sent, long fileSize)
 {
-	return fileSize / sent;
+	return fileSize / sent * 100;
 }
 
 void error(const char *msg)
@@ -57,7 +57,7 @@ void sendFile(int clientSocket, const char *fileName, long fileSize)
 	while (numBytes)
 	{
 		writeTextTCP(clientSocket, (char *)Buffer);
-		bytes_sent += 1000;
+		bytes_sent += numBytes;
 		printf("%li, procent af filen er blevet sendt\n", percentageSent(bytes_sent, fileSize));
 	}
 }
@@ -70,7 +70,6 @@ int main()
 
 	socklen_t clilen;
 	uint8_t bufferRx[BUFFERSIZE_READ];
-	uint8_t bufferTx[BUFFERSIZE_WRITE];
 	struct sockaddr_in serv_addr, cli_addr;
 	int n;
 
@@ -115,6 +114,11 @@ int main()
 		if (n < 0)
 		{
 			error("ERROR reading from socket");
+		}
+		else
+		{
+			printf("n: %i \n", n);
+			printf("filesize: %l", getFilesize((char *)bufferRx));
 		}
 
 		if (getFilesize((char *)bufferRx) == 0)
