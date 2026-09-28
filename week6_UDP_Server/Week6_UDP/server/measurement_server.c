@@ -51,12 +51,12 @@ int main(int argc, char *argv[])
 	fromlen = sizeof(from);
 	while (1)
 	{
-		printf("Receive...\n");
+		printf("Ready for receive...\n");
 		n = recvfrom(sock, buf, sizeof(buf), 0, (struct sockaddr *)&from, &fromlen);
 		if (n < 0)
 			error("ERROR, recvfrom");
 		buf[n] = 0; // handle null termination
-		printf("Received a datagram: %s", buf);
+		printf("Received a command: %s \n", buf);
 
 		if (buf[0] == 'u' || buf[0] == 'U')
 		{
