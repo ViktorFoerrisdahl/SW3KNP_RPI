@@ -6,11 +6,11 @@
 #include <netdb.h> 
 #include "iknlib.h"
 
-#define PORT_NUMBER 9000
+#define PORT_NUMBER 9000 // bruger define til portnumber, readspeed og buffersize for bedre læselighed
 #define READ_SPEED 1000
 #define BUFFER_SIZE 200
 
-void error(const char *msg)
+void error(const char *msg) //bruger vedlagt error funktion
 {
 	perror(msg);
 	exit(1);
@@ -20,12 +20,13 @@ int main(int argc, char *argv[])
 {
 	printf("Starting client...\n");
 
-    printf("Henter %s fra serveren \n", argv[2]);
+    printf("Henter %s fra serveren \n", argv[2]); //udprinter navnet på den fil, som vi ønsker at hente fra serveren
 
 	if (argc < 3){
 	    error( "ERROR usage: ""hostname"",  ""filename""\n");
 	}
 
+	//Det næste kode følger blot eksemplerne fra demosocket, men med vores egne defines for læseligheden
 	int sockfd{};
 	int portnumber = PORT_NUMBER;
 	int n{};
@@ -45,7 +46,7 @@ int main(int argc, char *argv[])
 		error("ERROR no such host");
 	}
 
-	printf("Server at: %s, port: %i\n", argv[1], portnumber);
+	printf("Server at: %s, port: %i\n", argv[1], portnumber); //Udprinter ip og portnumber på serveren til clienten
 
 	printf("Connect...\n");
 
@@ -56,12 +57,15 @@ int main(int argc, char *argv[])
 	if (connect(sockfd,(struct sockaddr *) &serv_addr,sizeof(serv_addr)) < 0) 
 	    error("ERROR connecting");
 
+	//Spørger om filstørrelsen fra serveren over socket
 	writeTextTCP(sockfd,argv[2]);
 
     bzero(buffer,sizeof(buffer));
 
+	//Læser filesize fra socket
 	fileSize = readFileSizeTCP(sockfd);
 
+	//udprinter filesize til client
     printf("Størrelse på filen er %ld bytes \n", fileSize);
 
 	if (fileSize == 0)
@@ -69,8 +73,8 @@ int main(int argc, char *argv[])
 		error("Filen findes ikke");
 
 	}
-	
-
+	//Åbner en ny fil på client siden med samme navn som den ønskede fil, som vi gerne vil have fra serveren
+	//Åbnes i "write binary", da vi ønsker at skrive det info vi får fra serveren og derved gendanne filen
 	FILE* fd = fopen(argv[2], "wb");
 
 	char buffer_laes[READ_SPEED];
@@ -78,7 +82,7 @@ int main(int argc, char *argv[])
     long totalReceived = 0;
 	bzero(buffer_laes, sizeof(buffer_laes));
 
-
+	// Læser 1000 bytes ind i buffer og skriver dem ind i vores nye fil og giver status imens
     while ((bytesRead = recv(sockfd, buffer_laes, sizeof(buffer_laes), MSG_WAITALL)) > 0) {
 
 		if (bytesRead != 1000){

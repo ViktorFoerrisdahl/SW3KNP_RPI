@@ -8,10 +8,10 @@
 #include "iknlib.h"
 
 
-#define PORT_NO 9000
+#define PORT_NO 9000 // bruger define til portnumber, chunk size for bedre læselighed
 #define CHUNK_SIZE 1000
 
-void error(const char* message)
+void error(const char* message) //bruger vedlagt error funktion
 {
     perror(message);
     exit(1);
@@ -19,21 +19,24 @@ void error(const char* message)
 
 void sendFile(int clientSocket, const char* fileName, long fileSize)
 {
+	//udprinter parametre i terminal
 	printf("Sending: %s, size: %li\n", fileName, fileSize);
 
+	//åbner ønsket fil fra client i "read binary", da vi skal read vores fil og sende den videre til client.
 	FILE* fd = fopen(fileName, "rb");
-
+	//error handling
 	if (fd == NULL) {
 		printf("Kunne ikke åbne filen\n");
 		return;
 	}
-    
+    //laver buffer til vores fil med size på chunk size.
 	char buffer[CHUNK_SIZE];
     size_t bytesRead;
     long totalSent = 0;
-
+	//tømmer buffer inden vi ovserskriver
 	bzero(buffer, sizeof(buffer));
 
+	//Læser 1000 bytes af gangen og indsætter i buffer. Sender 1000 bytes til client og udskriver status undervejs
     while ((bytesRead = fread(buffer, 1, CHUNK_SIZE, fd)) > 0) {
 		ssize_t bytesSent = send(clientSocket, buffer, bytesRead, 0);
 
@@ -49,7 +52,7 @@ void sendFile(int clientSocket, const char* fileName, long fileSize)
 
         fflush(stdout);
 	}
-
+	//error handling
 	if (totalSent != fileSize){
 		printf("\nDer blev ikke sendt samme antal bytes, som filen består af\n\n");
 	}
@@ -65,6 +68,7 @@ int main()
 {
 	printf("Starting server...\n");
 
+	//Opsætter socket og portnumber osv.
 	int sockfd, newsockfd, portno;
 
 	socklen_t clilen;
@@ -93,6 +97,7 @@ int main()
 	while(true)
 	{
 		printf("Waiting for accept...\n");
+		//venter på ny forbindelse fra client.
 		newsockfd = accept(sockfd, (struct sockaddr *) &cli_addr, &clilen);
 
 		if (newsockfd < 0) error("ERROR on accept");
@@ -100,21 +105,16 @@ int main()
 
 		bzero(bufferRx,sizeof(bufferRx));
 
+		//Læser navn på ønsket fil fra client
 		readTextTCP(newsockfd, (char*)bufferRx, sizeof(bufferRx));
 
 		printf("Fil ønsket fra klienten er: %s \n", bufferRx);
 
 		long fileSize = getFilesize((char*)bufferRx);
-
+		//udprinter filesize på serversiden
 		printf("Filens størrelse er %ld bytes \n", fileSize);
 
-		uint8_t buffer_temp[1000];
-
-		if (0 > (snprintf((char*)buffer_temp, sizeof(buffer_temp), "%ld", fileSize)))
-		{
-			error("Error ved omdannelse fra long til string");
-		}
-
+		//ved tom fil:
 		if (fileSize == 0)
 		{
 			writeTextTCP(newsockfd, "Fil eksisterer ikke");
@@ -123,11 +123,16 @@ int main()
 		{
 
 		char sizeText[256];
+		//Omdanner filesize fra long til string via. sprintf, da det skal være string når vi skal sende med tcp.
 		sprintf(sizeText, "%ld", fileSize);
 
+		//sender filesize
 		writeTextTCP(newsockfd, sizeText);
+
+		//Påbegynder at sende filen
 		sendFile(newsockfd, (char*)bufferRx, fileSize);
 		
+		//lukker for forbindelsen til client og afventer ny accept
 		close(newsockfd);
 		}
 
