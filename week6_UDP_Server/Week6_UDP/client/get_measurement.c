@@ -23,7 +23,7 @@ void error(const char *msg)
 
 int main(int argc, char *argv[])
 {
-	printf("Starting UDP client...\n");
+	printf("Starting  get measurement UDP client...\n");
 	int sock, n;
 	socklen_t serverlength;
 	struct sockaddr_in server;
@@ -43,7 +43,7 @@ int main(int argc, char *argv[])
 	server.sin_port = PORT_NUMBER;
 	serverlength=sizeof(server);
 	bzero(buf,sizeof(buf));
-	buf[0] = argv[2];
+	snprintf(buf, sizeof buf, "%s", argv[2]);
 
 	n=sendto(sock,buf,strlen(buf),0,(const struct sockaddr *)&server,serverlength);
 	if (n < 0) error("ERROR, Sendto");
@@ -52,7 +52,7 @@ int main(int argc, char *argv[])
 	buf[n]=0;  //handle null termination
 	if (n < 0) error("ERROR, recvfrom");
 	
-	printf("Got a datagram: %s\n", buf);
+	printf("Measurement from server: %s\n", buf);
 	
 	close(sock);
 	return 0;
