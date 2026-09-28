@@ -9,7 +9,7 @@
             "type": "cppdbg",
             "request": "launch",
             "program": "${fileDirname}/${fileBasenameNoExtension}.exe",
-            "args": ["10.0.0.1", "9000"],
+            "args": ["10.0.0.1", "u"],
             "stopAtEntry": false,
             "cwd": "${fileDirname}",
             "environment": [],

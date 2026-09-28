@@ -13,6 +13,8 @@ Modified: Michael Alrøe
 #include <unistd.h>
 #include <string.h>
 
+#define PORT_NUMBER 9000
+
 void error(const char *msg)
 {
 	perror(msg);
@@ -28,7 +30,7 @@ int main(int argc, char *argv[])
 	struct hostent *hp;
 	char buf[256];
 	
-	if (argc != 3) error("USAGE: server port\n");
+	if (argc != 3) error("Fejl i antallet af argumenter\n");
 	
 	sock= socket(AF_INET, SOCK_DGRAM, 0);
 	if (sock < 0) error("ERROR, socket");
@@ -38,17 +40,18 @@ int main(int argc, char *argv[])
 	if (hp==0) error("ERROR, Unknown host");
 
 	bcopy((char *)hp->h_addr_list[0],(char *)&server.sin_addr,hp->h_length);
-	server.sin_port = htons(atoi(argv[2]));
+	server.sin_port = PORT_NUMBER;
 	serverlength=sizeof(server);
-	printf("Please enter the message: ");
 	bzero(buf,sizeof(buf));
-	fgets(buf,sizeof(buf)-1,stdin);
+	buf[0] = argv[2];
 
 	n=sendto(sock,buf,strlen(buf),0,(const struct sockaddr *)&server,serverlength);
 	if (n < 0) error("ERROR, Sendto");
+
 	n = recvfrom(sock,buf,sizeof(buf),0,(struct sockaddr *)&server, &serverlength);
 	buf[n]=0;  //handle null termination
 	if (n < 0) error("ERROR, recvfrom");
+	
 	printf("Got a datagram: %s\n", buf);
 	
 	close(sock);
