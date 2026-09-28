@@ -8,8 +8,8 @@
                 "-g",
                 "-o",
                 "${fileDirname}/${fileBasenameNoExtension}.exe", 
-				"${workspaceFolder}/*.cpp",
-                "${workspaceFolder}/*.c",
+				"${workspaceFolder}/*.c", 
+				//"${workspaceFolder}/*.cpp",
             ],
             "options": {
                 "cwd": "${fileDirname}"
