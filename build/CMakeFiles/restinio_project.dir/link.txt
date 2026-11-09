@@ -1,0 +1,1 @@
+/usr/bin/aarch64-linux-gnu-g++ -g -Wl,--dependency-file=CMakeFiles/restinio_project.dir/link.d CMakeFiles/restinio_project.dir/src/main.cpp.o CMakeFiles/restinio_project.dir/external/llhttp/api.c.o CMakeFiles/restinio_project.dir/external/llhttp/http.c.o CMakeFiles/restinio_project.dir/external/llhttp/llhttp.c.o -o restinio_project

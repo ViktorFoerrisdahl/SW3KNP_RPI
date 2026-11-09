@@ -1,0 +1,233 @@
+{
+	"artifacts" : 
+	[
+		{
+			"path" : "restinio_project"
+		}
+	],
+	"backtrace" : 1,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_executable",
+			"add_definitions",
+			"target_include_directories"
+		],
+		"files" : 
+		[
+			"CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 28,
+				"parent" : 0
+			},
+			{
+				"command" : 1,
+				"file" : 0,
+				"line" : 25,
+				"parent" : 0
+			},
+			{
+				"command" : 2,
+				"file" : 0,
+				"line" : 31,
+				"parent" : 0
+			}
+		]
+	},
+	"compileGroups" : 
+	[
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g -std=gnu++20"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 2,
+					"define" : "FMT_HEADER_ONLY"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/restinio"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/asio"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/fmt"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/json_dto"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/expected-lite"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/rapidjson"
+				}
+			],
+			"language" : "CXX",
+			"languageStandard" : 
+			{
+				"backtraces" : 
+				[
+					1
+				],
+				"standard" : "20"
+			},
+			"sourceIndexes" : 
+			[
+				0
+			]
+		},
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 2,
+					"define" : "FMT_HEADER_ONLY"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/restinio"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/asio"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/fmt"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/json_dto"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/expected-lite"
+				},
+				{
+					"backtrace" : 3,
+					"path" : "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/rapidjson"
+				}
+			],
+			"language" : "C",
+			"sourceIndexes" : 
+			[
+				1,
+				2,
+				3
+			]
+		}
+	],
+	"id" : "restinio_project::@6890427a1f51a3e7e1df",
+	"link" : 
+	{
+		"commandFragments" : 
+		[
+			{
+				"fragment" : "-g",
+				"role" : "flags"
+			},
+			{
+				"fragment" : "",
+				"role" : "flags"
+			}
+		],
+		"language" : "CXX"
+	},
+	"name" : "restinio_project",
+	"nameOnDisk" : "restinio_project",
+	"paths" : 
+	{
+		"build" : ".",
+		"source" : "."
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "Source Files",
+			"sourceIndexes" : 
+			[
+				0,
+				1,
+				2,
+				3
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "src/main.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 1,
+			"path" : "external/llhttp/api.c",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 1,
+			"path" : "external/llhttp/http.c",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 1,
+			"path" : "external/llhttp/llhttp.c",
+			"sourceGroupIndex" : 0
+		}
+	],
+	"type" : "EXECUTABLE"
+}

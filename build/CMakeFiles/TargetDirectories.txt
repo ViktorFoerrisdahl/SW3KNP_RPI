@@ -1,0 +1,3 @@
+/home/au786842/SW3/SW3KNP_RPI/build/CMakeFiles/restinio_project.dir
+/home/au786842/SW3/SW3KNP_RPI/build/CMakeFiles/edit_cache.dir
+/home/au786842/SW3/SW3KNP_RPI/build/CMakeFiles/rebuild_cache.dir

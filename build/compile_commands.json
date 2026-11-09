@@ -1,0 +1,26 @@
+[
+{
+  "directory": "/home/au786842/SW3/SW3KNP_RPI/build",
+  "command": "/usr/bin/aarch64-linux-gnu-g++ -DFMT_HEADER_ONLY -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/restinio -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/asio -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/fmt -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/json_dto -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/expected-lite -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/rapidjson -g -std=gnu++20 -o CMakeFiles/restinio_project.dir/src/main.cpp.o -c /home/au786842/SW3/SW3KNP_RPI/RESTinio_server/src/main.cpp",
+  "file": "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/src/main.cpp",
+  "output": "CMakeFiles/restinio_project.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/au786842/SW3/SW3KNP_RPI/build",
+  "command": "/usr/bin/aarch64-linux-gnu-gcc -DFMT_HEADER_ONLY -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/restinio -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/asio -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/fmt -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/json_dto -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/expected-lite -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/rapidjson -g -o CMakeFiles/restinio_project.dir/external/llhttp/api.c.o -c /home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp/api.c",
+  "file": "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp/api.c",
+  "output": "CMakeFiles/restinio_project.dir/external/llhttp/api.c.o"
+},
+{
+  "directory": "/home/au786842/SW3/SW3KNP_RPI/build",
+  "command": "/usr/bin/aarch64-linux-gnu-gcc -DFMT_HEADER_ONLY -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/restinio -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/asio -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/fmt -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/json_dto -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/expected-lite -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/rapidjson -g -o CMakeFiles/restinio_project.dir/external/llhttp/http.c.o -c /home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp/http.c",
+  "file": "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp/http.c",
+  "output": "CMakeFiles/restinio_project.dir/external/llhttp/http.c.o"
+},
+{
+  "directory": "/home/au786842/SW3/SW3KNP_RPI/build",
+  "command": "/usr/bin/aarch64-linux-gnu-gcc -DFMT_HEADER_ONLY -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/restinio -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/asio -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/fmt -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/json_dto -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/expected-lite -I/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/rapidjson -g -o CMakeFiles/restinio_project.dir/external/llhttp/llhttp.c.o -c /home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp/llhttp.c",
+  "file": "/home/au786842/SW3/SW3KNP_RPI/RESTinio_server/external/llhttp/llhttp.c",
+  "output": "CMakeFiles/restinio_project.dir/external/llhttp/llhttp.c.o"
+}
+]
