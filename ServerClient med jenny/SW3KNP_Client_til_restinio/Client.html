@@ -149,6 +149,7 @@
                     console.log(response.status)
                     console.log(response.headers)
                     OpdateStatusCode(response.status)
+                    getDataByID(id)
                 }, (error) => {
                     console.log(error);
                     OpdateStatusCode(error)
