@@ -18,7 +18,9 @@
 
 #include <iostream>
 #include <json_dto/pub.hpp>
+#include <optional>
 #include <restinio/all.hpp>
+#include <restinio/websocket/websocket.hpp>
 
 struct place_t
 {
@@ -31,13 +33,13 @@ struct place_t
 
     template <typename JSON_IO> void json_io(JSON_IO &io)
     {
-        io &json_dto::mandatory("Placename", placeName_) & json_dto::mandatory("Latitude", latitude_) &
-            json_dto::mandatory("Longitude", longitude_);
+        io &json_dto::mandatory("Placename", placeName_) & json_dto::optional_no_default("Latitude", latitude_) &
+            json_dto::optional_no_default("Longitude", longitude_);
     }
 
     std::string placeName_;
-    float latitude_;
-    float longitude_;
+    std::optional<float> latitude_;
+    std::optional<float> longitude_;
 };
 
 struct weather_data_t
@@ -53,16 +55,16 @@ struct weather_data_t
     template <typename JSON_IO> void json_io(JSON_IO &io)
     {
         io &json_dto::mandatory("id", id_) & json_dto::mandatory("date", date_) & json_dto::mandatory("time", time_) &
-            json_dto::mandatory("place", place_) & json_dto::mandatory("temperature", temperature_) &
-            json_dto::mandatory("humidity", humidity_);
+            json_dto::mandatory("place", place_) & json_dto::optional_no_default("temperature", temperature_) &
+            json_dto::optional_no_default("humidity", humidity_);
     }
 
     std::string id_;
     std::string date_;
     std::string time_;
     place_t place_;
-    float temperature_;
-    float humidity_;
+    std::optional<float> temperature_;
+    std::optional<float> humidity_;
 };
 
 //=========================*/
@@ -85,6 +87,8 @@ struct book_t // This is Data structure (sample code has book_t, you need to def
     std::string m_author;
     std::string m_title;
 };
+
+
 
 //=========================*/
 // Todo later: Change this alias for your project type, e.g. vector<something_t>
@@ -312,7 +316,7 @@ class weather_handler_t
         // laver vores input om til json format:
         auto input_json = json_dto::from_json<weather_data_t>(req->body());
 
-		int index_to_be_replaced{-1};
+        int index_to_be_replaced{-1};
 
         auto id_ = restinio::utils::unescape_percent_encoding(params["id"]);
         try
@@ -337,11 +341,110 @@ class weather_handler_t
             return resp.done();
         }
 
-		weather_datas[index_to_be_replaced].date_ = input_json.date_;
-		weather_datas[index_to_be_replaced].humidity_ = input_json.humidity_;
-		weather_datas[index_to_be_replaced].place_ = input_json.place_;
-		weather_datas[index_to_be_replaced].temperature_ = input_json.temperature_;
-		weather_datas[index_to_be_replaced].time_ = input_json.time_;
+        if (input_json.date_ == "" || input_json.date_ == weather_datas[index_to_be_replaced].date_)
+        {
+            // gør ingenting
+        }
+        else
+        {
+            weather_datas[index_to_be_replaced].date_ = input_json.date_;
+        }
+
+        if (input_json.time_ == "" || input_json.time_ == weather_datas[index_to_be_replaced].time_)
+        {
+            // gør ingenting
+        }
+        else
+        {
+            weather_datas[index_to_be_replaced].time_ = input_json.time_;
+        }
+
+        if (input_json.place_.placeName_ == "" ||
+            input_json.place_.placeName_ == weather_datas[index_to_be_replaced].place_.placeName_)
+        {
+            // gør ingenting
+        }
+        else
+        {
+            weather_datas[index_to_be_replaced].place_.placeName_ = input_json.place_.placeName_;
+        }
+
+        if (!input_json.humidity_.has_value() || input_json.humidity_ == weather_datas[index_to_be_replaced].humidity_)
+        {
+            // Gør ingenting
+        }
+        else
+        {
+            weather_datas[index_to_be_replaced].humidity_ = input_json.humidity_;
+        }
+
+        if (!input_json.temperature_.has_value() ||
+            input_json.temperature_ == weather_datas[index_to_be_replaced].temperature_)
+        {
+            // Gør ingenting
+        }
+        else
+        {
+            weather_datas[index_to_be_replaced].temperature_ = input_json.temperature_;
+        }
+
+        if (!input_json.place_.latitude_.has_value() ||
+            input_json.place_.latitude_ == weather_datas[index_to_be_replaced].place_.latitude_)
+        {
+            // Gør ingenting
+        }
+        else
+        {
+            weather_datas[index_to_be_replaced].place_.latitude_ = input_json.place_.latitude_;
+        }
+
+        if (!input_json.place_.longitude_.has_value() ||
+            input_json.place_.longitude_ == weather_datas[index_to_be_replaced].place_.longitude_)
+        {
+            // Gør ingenting
+        }
+        else
+        {
+            weather_datas[index_to_be_replaced].place_.longitude_ = input_json.place_.longitude_;
+        }
+
+        return resp.done();
+    }
+
+    auto on_weather_Delete_data_by_id(const restinio::request_handle_t &req, rr::route_params_t params)
+    {
+        auto resp = init_resp(req->create_response());
+
+        bool Deleted = false;
+
+        auto id_ = restinio::utils::unescape_percent_encoding(params["id"]);
+        try
+        {
+            for (auto it = weather_datas.begin(); it != weather_datas.end();)
+            {
+                if (it->id_ == id_)
+                {
+                    it = weather_datas.erase(it);
+                    Deleted = true;
+                    break;
+                }
+                else
+                {
+                    ++it;
+                }
+            }
+        }
+        catch (const std::exception &e)
+        {
+            mark_as_bad_request(resp);
+            return resp.done();
+        }
+
+        if (!Deleted)
+        {
+            mark_as_bad_request(resp);
+            return resp.done();
+        }
 
         return resp.done();
     }
@@ -411,15 +514,21 @@ auto server_handler(book_collection_t &book_collection, weather_collection_t &we
     router->add_handler(restinio::http_method_options(), "/weather/id/:id", weather_by(&weather_handler_t::options));
     router->http_get("/weather/id/:id", weather_by(&weather_handler_t::on_weather_get_id));
 
-    router->add_handler(restinio::http_method_options(), "/weather/date/:date",weather_by(&weather_handler_t::options));
+    router->add_handler(restinio::http_method_options(), "/weather/date/:date",
+                        weather_by(&weather_handler_t::options));
     router->http_get("/weather/date/:date", weather_by(&weather_handler_t::on_weather_get_date));
 
     // Post
     router->add_handler(restinio::http_method_options(), "/weather/insert", weather_by(&weather_handler_t::options));
     router->http_post("/weather/insert", weather_by(&weather_handler_t::on_new_weather_entry));
 
-	router->add_handler(restinio::http_method_options(), "/weather/edit/:id", weather_by(&weather_handler_t::options));
+    router->add_handler(restinio::http_method_options(), "/weather/edit/:id", weather_by(&weather_handler_t::options));
     router->http_put("/weather/edit/:id", weather_by(&weather_handler_t::on_weather_edit_data_by_id));
+
+    // Delete
+    router->add_handler(restinio::http_method_options(), "/weather/delete/:id",
+                        weather_by(&weather_handler_t::options));
+    router->http_delete("/weather/delete/:id", weather_by(&weather_handler_t::on_weather_Delete_data_by_id));
 
     return router;
 }
