@@ -11,6 +11,20 @@
     <script type="text/javascript">
         let status;
 
+        const socket = new WebSocket("ws://localhost:8080/weather/websocket");
+
+        socket.addEventListener('open',function (event)
+        {
+            socket.send('Hello MR server-MAN!!!!!');
+        })
+
+        socket.addEventListener('message', function(message)
+        {
+        document.getElementById("wsupdate").innerHTML = "Websocket update: ";
+        document.getElementById("wsupdate").innerHTML += message.data;
+        getAllData();
+        })
+
         function displayTable(data) {
             const tableBody =
                 document.getElementById("weatherTableBody");
@@ -234,10 +248,11 @@
     <input type="button" value="Edit data with ID" onclick="EditDataByID()">
     <input type="button" value="Delete data with ID" onclick="DeleteDataByID()">
 
-
     <br>
 
     <h2 id="statuscodetext">Statuscode: </h2>
+
+    <h2 id="wsupdate">Wsupdate:</h2>
 
     <table cellpadding="10" cellspacing="0">
         <tbody id="weatherTableBody"></tbody>

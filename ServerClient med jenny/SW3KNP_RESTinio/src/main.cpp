@@ -88,8 +88,6 @@ struct book_t // This is Data structure (sample code has book_t, you need to def
     std::string m_title;
 };
 
-
-
 //=========================*/
 // Todo later: Change this alias for your project type, e.g. vector<something_t>
 //=========================*/
@@ -99,6 +97,12 @@ using weather_collection_t = std::vector<weather_data_t>;
 
 namespace rr = restinio::router;
 using router_t = rr::express_router_t<>;
+
+// websocket
+namespace rws = restinio::websocket::basic;
+using traits_t =
+    restinio::traits_t<restinio::asio_timer_manager_t, restinio::single_threaded_ostream_logger_t, router_t>;
+using ws_registry_t = std::map<std::uint64_t, rws::ws_handle_t>; // Alias for container with stored websocket handles.
 
 //=========================*/
 // HTTP handler class
@@ -245,6 +249,9 @@ class weather_handler_t
         {
             mark_as_bad_request(resp);
         }
+
+		sendMessage("POST Happend on ID:" + input_json.id_);
+
 
         return resp.done();
     }
@@ -408,6 +415,12 @@ class weather_handler_t
             weather_datas[index_to_be_replaced].place_.longitude_ = input_json.place_.longitude_;
         }
 
+		if (index_to_be_replaced != -1)
+		{
+			sendMessage("PUT Happend on ID:" + id_);
+			std::cout << "message has been sent to socket from put / edit \n";
+		}
+
         return resp.done();
     }
 
@@ -426,6 +439,7 @@ class weather_handler_t
                 {
                     it = weather_datas.erase(it);
                     Deleted = true;
+					sendMessage("Delete Happend on ID:" + id_);
                     break;
                 }
                 else
@@ -449,6 +463,38 @@ class weather_handler_t
         return resp.done();
     }
 
+    auto on_live_update(const restinio::request_handle_t &req, rr::route_params_t params)
+    {
+        if (restinio::http_connection_header_t::upgrade == req->header().connection())
+        {
+            auto wsh = rws::upgrade<traits_t>(*req, rws::activation_t::immediate, [this](auto wsh, auto m)
+			{
+				if (rws::opcode_t::text_frame == m->opcode() ||
+					rws::opcode_t::binary_frame == m->opcode() ||
+					rws::opcode_t::continuation_frame == m->opcode())
+				{
+					wsh->send_message(*m);
+				}
+				else if (rws::opcode_t::ping_frame == m->opcode())
+				{
+					auto resp = *m;
+					resp.set_opcode(rws::opcode_t::pong_frame);
+					wsh->send_message(resp);
+				}
+				else if (rws::opcode_t::connection_close_frame == m->opcode())
+				{
+					m_registry.erase(wsh->connection_id());
+				}
+			});
+
+            m_registry.emplace(wsh->connection_id(), wsh);
+
+            return restinio::request_accepted();
+        }
+
+        return restinio::request_rejected();
+    }
+
     auto options(const restinio::request_handle_t &req, rr::route_params_t) const
     {
         auto resp = req->create_response();
@@ -462,6 +508,16 @@ class weather_handler_t
     }
 
   private:
+
+	ws_registry_t m_registry;
+	
+    void sendMessage(std::string message)
+    {
+        for (auto [k, v] : m_registry)
+        {
+            v->send_message(rws::final_frame, rws::opcode_t::text_frame, message);
+        }
+    }
     weather_collection_t &weather_datas; // TODO: Replace 'book_collection_t', m_books with your own ..
 
     template <typename RESP> static RESP init_resp(RESP resp)
@@ -504,6 +560,9 @@ auto server_handler(book_collection_t &book_collection, weather_collection_t &we
 
     // Example: GET /
     router->http_get("/books", book_by(&books_handler_t::on_books_list)); // replace book_ ..
+
+    router->add_handler(restinio::http_method_options(), "/weather/websocket", weather_by(&weather_handler_t::options));
+    router->http_get("/weather/websocket", weather_by(&weather_handler_t::on_live_update)); 
 
     router->add_handler(restinio::http_method_options(), "/weather", weather_by(&weather_handler_t::options));
     router->http_get("/weather", weather_by(&weather_handler_t::on_weather_list)); // replace book_ ..
