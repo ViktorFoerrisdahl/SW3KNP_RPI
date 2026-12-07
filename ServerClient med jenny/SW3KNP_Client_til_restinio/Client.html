@@ -170,6 +170,7 @@
                     console.log(response.headers)
                     OpdateStatusCode(response.status)
                     getDataByID(id)
+                    getAllData()
                 }, (error) => {
                     console.log(error);
                     OpdateStatusCode(error)
@@ -197,7 +198,7 @@
                     console.log(response.data)
                     console.log(response.status);
                     OpdateStatusCode(response.status)
-
+                    getAllData()
                 }, (error) => {
                     console.log(error);
                     OpdateStatusCode(error)
@@ -215,6 +216,7 @@
                 }, (error) => {
                     console.log(error);
                     OpdateStatusCode(error)
+                    
                 });
         }
 
