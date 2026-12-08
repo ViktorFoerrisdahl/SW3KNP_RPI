@@ -16,6 +16,7 @@
  *   3) Add the HTTP endpoints you need (GET/POST/PUT/DELETE, etc.).
  */
 
+#include <string>
 #include <iostream>
 #include <json_dto/pub.hpp>
 #include <optional>
@@ -168,37 +169,30 @@ class weather_handler_t
 
     auto on_weather_get_latest(const restinio::request_handle_t &req, rr::route_params_t) const
     {
-        auto resp = init_resp(req->create_response());
-        std::vector<weather_data_t> temp1 = weather_datas;
-        std::vector<weather_data_t> three_biggist;
-        try
-        {
 
-            for (int j = 0; j < 3; j++)
+        {
+            auto resp = init_resp(req->create_response());
+
+            std::vector<weather_data_t> weather_Three;
+
+            // Find de sidste 3 registreringer
+            std::size_t start = 0;
+
+            if (weather_datas.size() > 3)
             {
-                auto biggest = temp1[0].date_;
-                int biggest_index = 0;
-                for (int i = 1; i < temp1.size(); i++)
-
-                {
-                    if (biggest < temp1[i].date_)
-                    {
-                        biggest = temp1[i].date_;
-                        biggest_index = i;
-                    }
-                }
-                three_biggist.emplace_back(temp1[biggest_index]);
-                temp1[biggest_index].date_ = "0";
+                start = weather_datas.size() - 3;
             }
-        }
-        catch (const std::exception &e)
-        {
-            mark_as_bad_request(resp);
-        }
 
-        resp.set_body(json_dto::to_json(three_biggist));
+            for (std::size_t i = start; i < weather_datas.size(); i++)
+            {
+                const auto &b = weather_datas[i];
+                weather_Three.push_back(b);
+            }
 
-        return resp.done();
+            resp.set_body(json_dto::to_json(weather_Three));
+
+            return resp.done();
+        }
     }
 
     auto on_new_weather_entry(const restinio::request_handle_t &req, rr::route_params_t)
@@ -225,33 +219,9 @@ class weather_handler_t
             return resp.done();
         }
 
-        int amount_of_entry_with_same_date{0};
+        weather_datas.emplace_back(json_dto::from_json<weather_data_t>(req->body()));
 
-        try
-        {
-            for (auto i : weather_datas)
-            {
-                if (i.date_ == input_json.date_)
-                {
-                    amount_of_entry_with_same_date++;
-                }
-            }
-            if (amount_of_entry_with_same_date < 3)
-            {
-                weather_datas.emplace_back(json_dto::from_json<weather_data_t>(req->body()));
-            }
-            else
-            {
-                mark_as_bad_request(resp);
-            }
-        }
-        catch (const std::exception &e)
-        {
-            mark_as_bad_request(resp);
-        }
-
-		sendMessage("POST Happend on ID:" + input_json.id_);
-
+        sendMessage("POST Happend on ID:" + input_json.id_);
 
         return resp.done();
     }
@@ -415,11 +385,11 @@ class weather_handler_t
             weather_datas[index_to_be_replaced].place_.longitude_ = input_json.place_.longitude_;
         }
 
-		if (index_to_be_replaced != -1)
-		{
-			sendMessage("PUT Happend on ID:" + id_);
-			std::cout << "message has been sent to socket from put / edit \n";
-		}
+        if (index_to_be_replaced != -1)
+        {
+            sendMessage("PUT Happend on ID:" + id_);
+            std::cout << "message has been sent to socket from put / edit \n";
+        }
 
         return resp.done();
     }
@@ -439,7 +409,7 @@ class weather_handler_t
                 {
                     it = weather_datas.erase(it);
                     Deleted = true;
-					sendMessage("Delete Happend on ID:" + id_);
+                    sendMessage("Delete Happend on ID:" + id_);
                     break;
                 }
                 else
@@ -467,25 +437,26 @@ class weather_handler_t
     {
         if (restinio::http_connection_header_t::upgrade == req->header().connection())
         {
-            auto wsh = rws::upgrade<traits_t>(*req, rws::activation_t::immediate, [this](auto wsh, auto m)
-			{
-				if (rws::opcode_t::text_frame == m->opcode() ||
-					rws::opcode_t::binary_frame == m->opcode() ||
-					rws::opcode_t::continuation_frame == m->opcode())
-				{
-					wsh->send_message(*m);
-				}
-				else if (rws::opcode_t::ping_frame == m->opcode())
-				{
-					auto resp = *m;
-					resp.set_opcode(rws::opcode_t::pong_frame);
-					wsh->send_message(resp);
-				}
-				else if (rws::opcode_t::connection_close_frame == m->opcode())
-				{
-					m_registry.erase(wsh->connection_id());
-				}
-			});
+            auto wsh = rws::upgrade<traits_t>(*req, rws::activation_t::immediate,
+                                              [this](auto wsh, auto m)
+                                              {
+                                                  if (rws::opcode_t::text_frame == m->opcode() ||
+                                                      rws::opcode_t::binary_frame == m->opcode() ||
+                                                      rws::opcode_t::continuation_frame == m->opcode())
+                                                  {
+                                                      wsh->send_message(*m);
+                                                  }
+                                                  else if (rws::opcode_t::ping_frame == m->opcode())
+                                                  {
+                                                      auto resp = *m;
+                                                      resp.set_opcode(rws::opcode_t::pong_frame);
+                                                      wsh->send_message(resp);
+                                                  }
+                                                  else if (rws::opcode_t::connection_close_frame == m->opcode())
+                                                  {
+                                                      m_registry.erase(wsh->connection_id());
+                                                  }
+                                              });
 
             m_registry.emplace(wsh->connection_id(), wsh);
 
@@ -508,9 +479,8 @@ class weather_handler_t
     }
 
   private:
+    ws_registry_t m_registry;
 
-	ws_registry_t m_registry;
-	
     void sendMessage(std::string message)
     {
         for (auto [k, v] : m_registry)
@@ -562,7 +532,7 @@ auto server_handler(book_collection_t &book_collection, weather_collection_t &we
     router->http_get("/books", book_by(&books_handler_t::on_books_list)); // replace book_ ..
 
     router->add_handler(restinio::http_method_options(), "/weather/websocket", weather_by(&weather_handler_t::options));
-    router->http_get("/weather/websocket", weather_by(&weather_handler_t::on_live_update)); 
+    router->http_get("/weather/websocket", weather_by(&weather_handler_t::on_live_update));
 
     router->add_handler(restinio::http_method_options(), "/weather", weather_by(&weather_handler_t::options));
     router->http_get("/weather", weather_by(&weather_handler_t::on_weather_list)); // replace book_ ..
@@ -614,9 +584,7 @@ int main()
         place_t skjern("Skjern", 55.94, 8.49);
 
         weather_collection_t skjern_data{
-            {"1", "20261211", "12:00", skjern, 2.2, 23},  {"2", "20261213", "15:00", skjern, 1.2, 24},
-            {"3", "20231123", "15:00", skjern, 5.2, 98},  {"4", "20291123", "15:00", skjern, 1.2, 43},
-            {"5", "20221123", "15:00", skjern, 32.2, 76}, {"6", "20231123", "15:00", skjern, 12.2, 45}};
+            {"1", "20261211", "12:00", skjern, 2.2, 23}};
         //=========================*/
         // Run server
         // IMPORTANT:
